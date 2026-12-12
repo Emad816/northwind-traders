@@ -13,15 +13,23 @@ public class Main {
         dataSource.setPassword("yearup26");
 
         // Query the database
-        String sql = "SELECT ProductName FROM products";
+        String sql = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock FROM products";
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql);
              ResultSet resultSet = preparedStatement.executeQuery()) {
 
+            // Header
+            System.out.printf("%-8s %-40s %-8s %-8s\n", "Id", "Name", "Price", "Stock");
+            System.out.printf("%-8s %-40s %-8s %-8s\n", "--------", "----------------------------------------",
+                    "--------", "--------");
+
             while (resultSet.next()) {
-                String productName = resultSet.getString("ProductName");
-                System.out.println(productName);
+                int id = resultSet.getInt("ProductID");
+                String name = resultSet.getString("ProductName");
+                double price = resultSet.getDouble("UnitPrice");
+                int stock = resultSet.getInt("UnitsInStock");
+                System.out.printf("%-8s %-40s %-8s %-8s\n", id, name, price, stock);
             }
 
         } catch (SQLException e) {
