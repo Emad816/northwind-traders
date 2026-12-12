@@ -3,16 +3,49 @@ package com.pluralsight;
 import org.apache.commons.dbcp2.BasicDataSource;
 
 import java.sql.*;
+import java.util.Scanner;
 
 public class Main {
+
+    static Scanner scanner = new Scanner(System.in);
+    static BasicDataSource dataSource = new BasicDataSource();
+
     public static void main(String[] args) {
+
         // Setup DataSource
-        BasicDataSource dataSource = new BasicDataSource();
         dataSource.setUrl("jdbc:mysql://localhost:3306/northwind");
         dataSource.setUsername("root");
         dataSource.setPassword("yearup26");
 
-        // Query the database
+        homeScreen();
+    }
+
+    //---------- Home screen ----------
+    public static void homeScreen() {
+
+        boolean running = true;
+        while (running) {
+            System.out.print("What do you want to do?\n" +
+                    "1) Display all products\n" +
+                    "2) Display all customers\n" +
+                    "0) Exit\n" +
+                    "Select an option: ");
+
+            String answer = scanner.nextLine().trim();
+            switch (answer) {
+                case "1" -> displayAllProducts();
+                case "2" -> displayAllCustomers();
+                case "0" -> {
+                    System.out.println("Goodbye!");
+                    running = false;
+                }
+                default -> System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+
+    public static void displayAllProducts() {
+
         String sql = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock FROM products";
 
         try (Connection connection = dataSource.getConnection();
@@ -20,16 +53,44 @@ public class Main {
              ResultSet resultSet = preparedStatement.executeQuery()) {
 
             // Header
-            System.out.printf("%-8s %-40s %-8s %-8s\n", "Id", "Name", "Price", "Stock");
-            System.out.printf("%-8s %-40s %-8s %-8s\n", "--------", "----------------------------------------",
-                    "--------", "--------");
+            System.out.printf("\n%-8s %-40s %-9s %-8s\n", "Id", "Name", "Price", "Stock");
+            System.out.printf("%-8s %-40s %-9s %-8s\n", "-".repeat(8), "-".repeat(40),
+                    "-".repeat(9), "-".repeat(8));
 
             while (resultSet.next()) {
                 int id = resultSet.getInt("ProductID");
                 String name = resultSet.getString("ProductName");
                 double price = resultSet.getDouble("UnitPrice");
                 int stock = resultSet.getInt("UnitsInStock");
-                System.out.printf("%-8s %-40s %-8s %-8s\n", id, name, price, stock);
+                System.out.printf("%-8s %-40s $%-8.2f %-8s\n\n", id, name, price, stock);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static void displayAllCustomers() {
+
+        String sql = "SELECT ContactName, CompanyName, City, Country, Phone FROM customers ORDER BY Country";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             ResultSet resultSet = preparedStatement.executeQuery()) {
+
+            // Header
+            System.out.printf("\n%-24s %-40s %-26s %-16s %-16s\n",
+                    "Contact name", "Company name", "City", "Country", "Phone");
+            System.out.printf("%-24s %-40s %-26s %-16s %-16s\n", "-".repeat(24), "-".repeat(40),
+                    "-".repeat(26), "-".repeat(16), "-".repeat(16));
+
+            while (resultSet.next()) {
+                String contactName = resultSet.getString("ContactName");
+                String companyName = resultSet.getString("CompanyName");
+                String city = resultSet.getString("City");
+                String country = resultSet.getString("Country");
+                String phone = resultSet.getString("Phone");
+                System.out.printf("%-24s %-40s %-26s %-16s %-16s\n\n", contactName, companyName, city, country, phone);
             }
 
         } catch (SQLException e) {
