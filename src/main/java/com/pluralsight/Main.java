@@ -28,6 +28,7 @@ public class Main {
             System.out.print("What do you want to do?\n" +
                     "1) Display all products\n" +
                     "2) Display all customers\n" +
+                    "3) Display all categories\n" +
                     "0) Exit\n" +
                     "Select an option: ");
 
@@ -35,6 +36,7 @@ public class Main {
             switch (answer) {
                 case "1" -> displayAllProducts();
                 case "2" -> displayAllCustomers();
+                case "3" -> displayAllCategories();
                 case "0" -> {
                     System.out.println("Goodbye!");
                     running = false;
@@ -91,6 +93,30 @@ public class Main {
                 String country = resultSet.getString("Country");
                 String phone = resultSet.getString("Phone");
                 System.out.printf("%-24s %-40s %-26s %-16s %-16s\n\n", contactName, companyName, city, country, phone);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static void displayAllCategories() {
+
+        String sql = "SELECT CategoryID, CategoryName FROM  categories ORDER BY CategoryID";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             ResultSet resultSet = preparedStatement.executeQuery()) {
+
+            // Header
+            System.out.printf("\n%-8s %-40s\n",
+                    "Category ID", "Category Name");
+            System.out.printf("%-8s %-40s\n", "-".repeat(8), "-".repeat(40));
+
+            while (resultSet.next()) {
+                int CategoryID = resultSet.getInt("CategoryID");
+                String CategoryName = resultSet.getString("CategoryName");
+                System.out.printf("%-8s %-40s\n\n", CategoryID, CategoryID);
             }
 
         } catch (SQLException e) {
